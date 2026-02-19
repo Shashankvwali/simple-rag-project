@@ -1,0 +1,52 @@
+version: "3.9"
+
+services:
+
+  shaktidb:
+    image: pgvector/pgvector:pg16
+    container_name: shaktidb
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: ragdb
+    ports:
+      - "5432:5432"
+    volumes:
+      - shakti_data:/var/lib/postgresql/data
+
+  ollama:
+    image: ollama/ollama
+    container_name: ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+
+  backend:
+    build: ./backend
+    container_name: django_backend
+    command: python manage.py runserver 0.0.0.0:8000
+    ports:
+      - "8000:8000"
+    depends_on:
+      - shaktidb
+      - ollama
+    environment:
+      DB_HOST: shaktidb
+      DB_NAME: ragdb
+      DB_USER: user
+      DB_PASSWORD: password
+      DB_PORT: "5432"
+      OLLAMA_URL: http://ollama:11434
+
+  frontend:
+    build: ./frontend
+    container_name: react_frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+volumes:
+  shakti_data:
+  ollama_data:

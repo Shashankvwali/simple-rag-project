@@ -1,0 +1,6 @@
+Django
+psycopg2-binary
+requests
+sentence-transformers
+django-cors-headers
+numpy
